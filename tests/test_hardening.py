@@ -502,6 +502,9 @@ class PreHookTests(RepoCase):
             os.makedirs(os.path.join(self.root, ".claude"))
             os.symlink(".claude", os.path.join(self.root, "notes"))
             self.assertTrue(self.asks(path="notes/settings.json"))
+            os.makedirs(os.path.join(self.root, ".claude", "skills"))
+            os.symlink(".claude/skills", os.path.join(self.root, "link"))
+            self.assertTrue(self.asks(path="link/../settings.json"))
 
 
 class GradingTests(unittest.TestCase):

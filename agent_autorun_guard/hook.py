@@ -37,8 +37,10 @@ def _rel(path: str, cwd: str) -> str:
 def guarded(path: str, cwd: str) -> Optional[str]:
     # judged on the absolute path (the session may be started inside .claude itself), and again on
     # the resolved one: `notes -> .claude` must not hide a write to `notes/settings.json`
-    lexical = os.path.abspath(os.path.join(cwd, os.path.expanduser(path)))
-    for p in dict.fromkeys((lexical, os.path.realpath(lexical))):
+    # `link/../x` is a different file for the shell than for abspath(), so the raw path is resolved too
+    joined = os.path.join(cwd, os.path.expanduser(path))
+    lexical = os.path.abspath(joined)
+    for p in dict.fromkeys((lexical, os.path.realpath(joined), os.path.realpath(lexical))):
         what = _guarded_kind(p.replace(os.sep, "/"))
         if what:
             return what
@@ -46,7 +48,7 @@ def guarded(path: str, cwd: str) -> Optional[str]:
 
 
 def _guarded_kind(absolute: str) -> Optional[str]:
-    if absolute.split("/")[-1].lower() == lock.LOCK_NAME or absolute == trust.store_path().replace(os.sep, "/"):
+    if absolute.split("/")[-1].lower() == lock.LOCK_NAME or absolute in {p.replace(os.sep, "/") for p in (trust.store_path(), os.path.realpath(trust.store_path()))}:
         return "the approvals lock"
     kind = engine.surface_kind(absolute)
     if kind in GUARDED_KINDS:
