@@ -1,0 +1,12 @@
+{
+  "name": "agent-autorun-guard",
+  "owner": { "name": "Mehdi Golzari" },
+  "plugins": [
+    {
+      "name": "agent-autorun-guard",
+      "source": "./",
+      "description": "See and approve what a repository runs through your AI coding agent: hooks, MCP servers, folder-open tasks, always-on rules, hidden instructions.",
+      "version": "1.0.0"
+    }
+  ]
+}

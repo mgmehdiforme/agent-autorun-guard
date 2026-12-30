@@ -1,0 +1,10 @@
+{
+  "name": "agent-autorun-guard",
+  "version": "1.0.0",
+  "description": "See what a repository runs through your AI coding agent: hooks, MCP servers, folder-open tasks, always-on rules and hidden instructions. Warns at session start about unapproved items and asks before the agent rewrites its own startup config.",
+  "author": { "name": "Mehdi Golzari" },
+  "homepage": "https://github.com/mgmehdiforme/agent-autorun-guard",
+  "repository": "https://github.com/mgmehdiforme/agent-autorun-guard",
+  "license": "MIT",
+  "keywords": ["security", "claude-code", "hooks", "mcp", "supply-chain", "ai-agents", "prompt-injection", "ai-hulud"]
+}

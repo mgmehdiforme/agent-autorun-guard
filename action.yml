@@ -1,0 +1,45 @@
+name: agent-autorun-guard
+description: Fail the build when a repository's AI agent config (hooks, MCP servers, folder-open tasks, always-on rules) changes without an approval. Run it before any coding agent starts.
+author: Mehdi Golzari
+branding:
+  icon: shield
+  color: yellow
+inputs:
+  path:
+    description: Folder to scan
+    default: "."
+  fail-on:
+    description: Lowest unapproved severity that fails the step (review, high or critical)
+    default: review
+  lock-ref:
+    description: Git ref to read the approvals lock from (for example origin/main), so a pull request cannot approve its own changes. Empty = use the lock in the working tree.
+    default: ""
+  trust-lock:
+    description: Set to "true" to accept the lock in the working tree. Only for branches that nobody outside your team can push to; pull requests should use lock-ref.
+    default: ""
+  sarif:
+    description: Write a SARIF report to this path (for github/codeql-action/upload-sarif). Empty = none.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        AAG_PATH: ${{ inputs.path }}
+        AAG_FAIL_ON: ${{ inputs.fail-on }}
+        AAG_LOCK_REF: ${{ inputs.lock-ref }}
+        AAG_SARIF: ${{ inputs.sarif }}
+        AAG_TRUST: ${{ inputs.trust-lock }}
+        AAG_BIN: ${{ github.action_path }}/scripts/aag.py
+      run: |
+        set -u
+        args=(scan "$AAG_PATH" --fail-on "$AAG_FAIL_ON")
+        if [ -n "$AAG_LOCK_REF" ]; then args+=(--lock-ref "$AAG_LOCK_REF"); fi
+        if [ "$AAG_TRUST" = "true" ]; then args+=(--trust-lock); fi
+        # -I and a script path: Python must not import anything from the checked-out repository
+        aag() { python3 -I "$AAG_BIN" "$@"; }
+        # the scan that decides comes first; the reports after it cannot change the result
+        rc=0; aag "${args[@]}" --color always || rc=$?
+        aag "${args[@]}" --format github || true
+        if [ -n "$AAG_SARIF" ]; then aag "${args[@]}" --format sarif --output "$AAG_SARIF" || true; fi
+        exit "$rc"

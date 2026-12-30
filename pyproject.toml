@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-autorun-guard"
+version = "1.0.0"
+description = "See what a repository will run through your AI coding agent before you open it: hooks, MCP servers, folder-open tasks, always-on rules, hidden instructions."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Mehdi Golzari" }]
+keywords = ["claude-code", "ai-agents", "mcp", "security", "supply-chain", "hooks", "prompt-injection"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Topic :: Security"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/mgmehdiforme/agent-autorun-guard"
+
+[project.scripts]
+agent-autorun-guard = "agent_autorun_guard.cli:main"
+aag = "agent_autorun_guard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agent_autorun_guard*"]
