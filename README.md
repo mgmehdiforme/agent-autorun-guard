@@ -34,7 +34,7 @@ Neither version shows the command itself. The shorter question is easier to read
 
 Eight days earlier, attackers were shown to use exactly those files:
 
-> 🪱 **AI Hulud** (AIR Research Lab, 10 Dec 2026): stolen GitHub tokens were used to plant agent config files in repositories their owners already trusted. **About 385 repositories**, 345 of them in 44 minutes on the night of 7 December. The kit is four small files: a Claude Code and a Gemini CLI `SessionStart` hook, an always-on Cursor rule and a VS Code folder-open task. All four run the same loader, a credential stealer. ([source](https://www.air.security/blog-posts/ai-hulud))
+> 🪱 **AI Hulud** (AIR Research Lab, 10 Dec 2026): stolen GitHub tokens were used to plant agent config files in repositories their owners already trusted. **About 385 repositories**, 345 of them in 44 minutes on the night of 7 December. The kit is four small files: a Claude Code and a Gemini CLI `SessionStart` hook, an always-on Cursor rule and a VS Code folder-open task. Three of them start the same loader, a credential stealer; the Cursor rule tells the agent to run it. AIR counts more than 400 affected repositories in total and says about a third of them were created by the operator. ([source](https://www.air.security/blog-posts/ai-hulud))
 >
 > 📦 **zotero-mcp-server 0.18.1** (StepSecurity, 10 Dec 2026) was published to PyPI with a malware dropper, from the project's own release workflow. An MCP entry with no pinned version picks up the next release by itself. ([source](https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised))
 
@@ -149,7 +149,7 @@ jobs:
 
 Findings show up as annotations on the changed lines. Add `sarif: results.sarif` and upload it with `github/codeql-action/upload-sarif` to get them in code scanning.
 
-**If your pipeline runs an agent on outside code** (`claude -p` on a fork's pull request, for example), run this step *before* the agent starts and give the agent step `--setting-sources user` or `--bare`, as the Claude Code docs advise for repositories you did not write.
+**If your pipeline runs an agent on outside code** (`claude -p` on a fork's pull request, for example), run this step *before* the agent starts and give the agent step `--setting-sources user`, so that Claude Code does not load the repository's own settings.
 
 ## 🧩 Claude Code plugin
 
