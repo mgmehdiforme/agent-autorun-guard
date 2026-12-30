@@ -248,7 +248,7 @@ Rule ids are stable (`AAG101`, `AAG501`…) and listed in [What it finds](#-what
 
 ## 🎬 Video
 
-Video: coming soon
+Video: [Claude Code Built My Security Scanner. Then Another AI Broke It](https://youtu.be/K8p5UFO0C8Q)
 
 ## 🤝 Contributing
 
