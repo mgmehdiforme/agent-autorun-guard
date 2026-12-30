@@ -14,7 +14,7 @@ import re
 from typing import Dict, List, Optional, Set
 
 from . import commands
-from .walk import AGENT_DIRS, SKIP_DIRS, Repo
+from .walk import SKIP_DIRS, Repo, in_agent_dir
 
 WORD = re.compile(r"[\w@.+~*?\[\]-]+(?:/[\w@.+~*?\[\]-]+)*")
 MAX_PARTS = 400
@@ -87,7 +87,7 @@ def parts(repo: Repo, command: str, cwds: List[str]) -> Optional[Dict[str, Optio
             if hit and hit not in bases and os.path.isdir(repo.abs(hit)):
                 bases.add(hit)
                 todo.append(hit)
-                if w.strip("/") not in moved_to or any(p in AGENT_DIRS and p != ".github" for p in hit.split("/")):
+                if w.strip("/") not in moved_to or in_agent_dir(hit):
                     named.add(hit)
         if len(bases) > 60:
             return None
@@ -102,7 +102,9 @@ def parts(repo: Repo, command: str, cwds: List[str]) -> Optional[Dict[str, Optio
             names += sorted(n for n in os.listdir(top) if ENTRY.match(n) or n == "package.json")
             if runs and b in named:
                 digest = _folder_hash(repo, b)
-                if digest:
+                # too big to hash: refuse the approval for an agent folder; elsewhere (`x.py src`) only
+                # the entry files count, which the README says
+                if digest or in_agent_dir(b):
                     out[b + "/"] = digest
         for w in names:
             if re.search(r"[*?\[]", w):

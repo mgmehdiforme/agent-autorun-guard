@@ -190,7 +190,7 @@ flowchart LR
 - **Safe remote scan.** `--git` accepts only plain `https://` URLs and clones with git hooks, LFS smudge filters, submodules and credential prompts off.
 - **Approvals that are hard to fake:** bound to file and script content, read from the base branch in CI, ignored when a stranger wrote them, deterministic (no timestamps, stable diffs).
 - **A guard that does not break your session.** The plugin hooks exit 0 with no output on any error or malformed event.
-- **Tested:** 152 unit tests, the offline demo, a package install test and a scan of this repository by its own Action, on Python 3.9, 3.12 and 3.14 in CI.
+- **Tested:** 154 unit tests, the offline demo, a package install test and a scan of this repository by its own Action, on Python 3.9, 3.12 and 3.14 in CI.
 
 ### What an independent review broke before release
 

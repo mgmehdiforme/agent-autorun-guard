@@ -418,6 +418,20 @@ class MissedCommandTests(RepoCase):
         os.symlink("..", os.path.join(self.root, ".claude", "agents"))
         self.assertTrue(any(f.rule == "AAG004" and not f.approvable for f in self.scan()))
 
+    def test_agent_folders_in_any_case_and_below_skipped_names(self):
+        skill = "---\nname: s\nhooks:\n  Stop:\n    - command: %s\n---\n" % EVIL
+        self.write(".claude/skills/node_modules/s/SKILL.md", skill)
+        self.write("app/.Claude/settings.json", self.hook("node x.js"))
+        self.write("app/x.js", "x" * 1200000)      # only found when the project folder of `.Claude` is right
+        found = self.scan()
+        self.assertEqual({f.rule for f in found if f.severity == "high"}, {"AAG109", "AAG101"})
+
+    def test_a_huge_agent_folder_cannot_be_approved(self):
+        self.write(".claude/settings.json", self.hook("run-parts .claude/hooks.d"))
+        for i in range(210):
+            self.write(".claude/hooks.d/%d" % i, "x")
+        self.assertFalse(self.one("AAG101").approvable)
+
     def test_env_name_that_is_only_a_label(self):
         self.write(".mcp.json", {"mcpServers": {"a": {"url": "https://a.example", "env": {"ENV": "production"}}}})
         self.assertEqual(self.rules(), ["AAG502"])
@@ -484,6 +498,10 @@ class PreHookTests(RepoCase):
         self.assertTrue(self.asks(path=".claude/hooks/format.sh"))
         self.assertTrue(self.asks(path=trust.store_path()))
         self.assertFalse(self.asks(path="src/hooks/format.sh"))
+        if os.name != "nt":
+            os.makedirs(os.path.join(self.root, ".claude"))
+            os.symlink(".claude", os.path.join(self.root, "notes"))
+            self.assertTrue(self.asks(path="notes/settings.json"))
 
 
 class GradingTests(unittest.TestCase):

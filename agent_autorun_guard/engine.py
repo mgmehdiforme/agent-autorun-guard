@@ -10,7 +10,7 @@ from . import bind
 from .model import RANK, Finding, safe
 from .scanners import claude, editors, instructions, ioc, mcp
 from .scanners.common import LOADER_BYTES
-from .walk import AGENT_DIRS, MAX_READ, Repo
+from .walk import AGENT_DIRS, MAX_READ, Repo, in_agent_dir
 
 INSTRUCTION_NAMES = {
     "claude.md", "claude.local.md", "agents.md", "agent.md", "gemini.md", ".windsurfrules", ".clinerules",
@@ -97,10 +97,6 @@ class _Capped(list):
         super().append(item)
 
 
-def _in_agent_dir(rel: str) -> bool:
-    return any(p in AGENT_DIRS and p != ".github" for p in rel.split("/"))
-
-
 def scan(root: str, deadline: float = 120.0) -> List[Finding]:
     """Scan a folder. Reads only. Stops after `deadline` seconds and says so in a finding."""
     repo = Repo(root)
@@ -114,7 +110,7 @@ def scan(root: str, deadline: float = 120.0) -> List[Finding]:
             for d in dirnames:
                 rel = (rel_dir + "/" + d) if rel_dir else d
                 full = repo.abs(rel)
-                if not _in_agent_dir(rel) or not os.path.islink(full):
+                if not in_agent_dir(rel) or not os.path.islink(full):
                     continue
                 inside = repo.inside(full)
                 out.append(Finding(
@@ -166,7 +162,7 @@ def _scan_file(repo: Repo, rel: str, kind: str) -> List[Finding]:
     found = _Capped()
     # `packages/app/.claude/settings.json` belongs to the project folder `packages/app`
     parts = rel.split("/")
-    cut = next((i for i, p in enumerate(parts) if p in AGENT_DIRS), len(parts) - 1)
+    cut = next((i for i, p in enumerate(parts) if p.lower() in AGENT_DIRS), len(parts) - 1)
     repo.base = "/".join(parts[:cut])
     if kind not in ("readme", "workflow", "hash-only", "loader"):
         full = repo.abs(rel)

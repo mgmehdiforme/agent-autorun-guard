@@ -17,6 +17,13 @@ SKIP_DIRS = {
 AGENT_DIRS = {".claude", ".gemini", ".cursor", ".vscode", ".github", ".devcontainer", ".windsurf", ".codex", ".roo", ".kiro", ".clinerules", ".opencode"}
 
 
+
+def in_agent_dir(rel: str) -> bool:
+    """The path is, or is below, an agent config folder (.github does not count). Case does not
+    matter: on macOS and Windows `.Claude` is the same folder."""
+    return any(p.lower() in AGENT_DIRS and p.lower() != ".github" for p in rel.split("/"))
+
+
 class Repo:
     def __init__(self, root: str):
         self.root = os.path.realpath(root)
@@ -121,7 +128,8 @@ class Repo:
             depth = 0 if not rel else rel.count("/") + 1
             keep = []
             for d in sorted(dirs):
-                if d in SKIP_DIRS and d not in AGENT_DIRS:
+                # nothing is skipped inside an agent folder: `.claude/skills/node_modules/x` is still a skill
+                if d in SKIP_DIRS and not in_agent_dir(rel):
                     continue
                 if depth >= MAX_DEPTH:
                     self.too_deep += 1
